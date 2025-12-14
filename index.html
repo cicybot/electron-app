@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electron App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        #app-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+    <script>
+        //how to exec node js native in index.html
+    </script>
+</head>
+<body>
+    <button id="open-window-btn">Open Sub Window</button>
+        <button id="write-file-btn">Write to File</button>
+
+    <div id="app-info">
+        <h2>Loading...</h2>
+        
+    </div>
+    
+    <script src="renderer.js"></script>
+
+    <script>
+
+        const { contextBridge,ipcRenderer } = require('electron');
+        // Access Node.js directly because nodeIntegration is enabled
+        const fs = require('fs');  // Require Node.js file system module
+        const path = require('path');
+
+        // Get the file path where we want to write
+        const filePath = path.join('/tmp', 'test.txt');
+
+        // Add an event listener to the button to write a file
+        const writeFileButton = document.getElementById('write-file-btn');
+        const statusText = document.getElementById('status');
+
+        writeFileButton.addEventListener('click', () => {
+            ipcRenderer.invoke('open-sub-window')
+            // Write some data to the /tmp/test.txt file
+            fs.writeFile(filePath, 'Hello from Electron!', (err) => {
+                if (err) {
+                    console.error('Error writing file:', err);
+                    statusText.innerText = `Error: ${err.message}`;
+                } else {
+                    console.log('File written successfully!');
+                    statusText.innerText = `File written successfully to ${filePath}`;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
